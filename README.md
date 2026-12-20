@@ -26,7 +26,7 @@ An eight-service store on Amazon EKS. It covers the work a DevOps / platform eng
 | Environment | `store-dev` |
 | Cluster | `store-dev-store` |
 | DNS | `simsoliver.com` |
-| Release in evidence | `v1.0.1` |
+| Release shown | `v1.0.1` |
 
 ## Contents
 
@@ -60,9 +60,9 @@ An eight-service store on Amazon EKS. It covers the work a DevOps / platform eng
 
 ## Architecture
 
-![Platform architecture: CI, VPC, data stores, and observability](docs/architecture/store-architecture.png)
+![Platform architecture: CI/CD, VPC, EKS, data stores, and observability](docs/architecture/store-architecture.png)
 
-*Platform architecture: CI, the VPC, EKS, data stores, and observability.*
+*Platform architecture: CI/CD, the VPC, EKS, data stores, and observability.*
 
 Public subnets hold the internet gateway, NAT gateway, and load balancers. Private subnets hold the nodes and the data stores.
 
@@ -158,7 +158,7 @@ store-app/
 
 ## Delivery
 
-A push to `main` builds the service that changed. Cluster credentials are not available to GitHub Actions.
+A push to `main` builds and publishes only the service that changed. A GitHub Release promotes all eight services to the cluster. GitHub Actions holds no cluster credentials.
 
 **Delivery flow:** GitHub Release → CI checks → eight images pushed to ECR → pull request that bumps Helm image tags → reviewed merge → Argo CD syncs the cluster.
 
@@ -175,13 +175,13 @@ Every `package-*.yaml` workflow calls `ci-checks.yaml` first. Format, unit tests
 | `package-all-services.yaml` | Manual | Builds all eight SHA tags. Leaves Helm values unchanged. |
 | `release-container-images.yaml` | GitHub Release published | Builds all eight images as `store/<service>:<release-tag>`, then opens a pull request that sets `image.repository` and `image.tag` in `helm-values/*.yaml`. |
 
-Release `v1.0.1` published all eight images, then opened the Helm-values pull request. The matrix finished in about ten minutes. Merging that pull request is the deploy. Pull request **#4** changed the eight values files and was merged to `main`. That commit is what Argo CD reconciled.
-
 ### Release run and pull request
 
 | ![GitHub](docs/evidence/github-logo.png) |
 |:---:|
 | GitHub |
+
+Release `v1.0.1` built all eight images in about ten minutes and opened the Helm-values pull request **#4**. Merging it to `main` was the deploy, and Argo CD reconciled that commit.
 
 | ![Release queued](docs/evidence/github-actions-release-queued.png) | ![Release v1.0.1 success](docs/evidence/github-actions-release-success.png) |
 |:---:|:---:|
@@ -205,7 +205,7 @@ Tags are immutable. Each repository shows release tag `v1.0.1` and the SHA tags 
 
 ### GitOps
 
-Terraform installs Argo CD (`platform/argocd`) on the ops load balancer at `argocd.simsoliver.com`. Argo CD is installed from Terraform, so it is not one of the applications it syncs. The DNS alias is a Terraform Route 53 record, not ExternalDNS, so a destroy removes it and a recreate does not keep a leftover hostname.
+Terraform installs Argo CD (`platform/argocd`) on the ops load balancer at `argocd.simsoliver.com`, so Argo CD is not one of the applications it syncs. The DNS alias is a Terraform Route 53 record, not ExternalDNS, so a destroy removes it and a recreate does not keep a leftover hostname.
 
 The contract is `argocd/store.yaml` in the application repository:
 
@@ -215,7 +215,7 @@ The contract is `argocd/store.yaml` in the application repository:
 | `store-policies` | `k8s/policies` | NetworkPolicy, ResourceQuota, RBAC, Pod Security Admission labels |
 | `store-ingress` | `k8s/ingress` | Store load balancer Ingress |
 
-Sync is automated, with prune and self-heal.
+Sync is automated, with prune and self-heal. Queue host, queue URI, and the DocumentDB URI are Terraform outputs, set in Helm values before the first sync. Usernames and passwords stay in Secrets Manager, and Secrets Store CSI mounts them into the pods.
 
 | ![Argo CD sign-in](docs/evidence/argocd-login.png) |
 |:---:|
@@ -227,19 +227,15 @@ Sync is automated, with prune and self-heal.
 
 Ten applications, all Healthy and Synced to the application repository at `HEAD`.
 
-Queue host, queue URI, and the DocumentDB URI are Terraform outputs, pasted into Helm values before the first sync. Usernames and passwords stay in Secrets Manager. Secrets Store CSI mounts them into the pods.
-
 ---
 
 ## Infrastructure
 
-Each Terraform folder is its own state. Apply order is the dependency order.
+Each Terraform folder is its own stack, with its own state in a versioned S3 bucket. Stacks are applied in dependency order:
 
 **Platform:** `backend` → `vpc` → `acm` → `eks` → `karpenter` → `cert_manager` → `metrics` → `monitoring` → `tempo` → `logging` → `otel` → `argocd`
 
 **Data and delivery identity:** `github_actions_ecr` → `secrets` → `products` → `documentdb` → `mq`
-
-State is versioned in S3.
 
 ### Network
 
@@ -257,7 +253,7 @@ State is versioned in S3.
 
 | ![Compute nodes Ready](docs/evidence/compute-nodes-ready.png) |
 |:---:|
-| Three t3.large nodes Ready |
+| Three `t3.large` nodes Ready |
 
 | ![Add-ons on the first node](docs/evidence/pods-platform-addons-a.png) | ![Add-ons on the second node](docs/evidence/pods-platform-addons-b.png) | ![ExternalDNS, Pod Identity, and EBS CSI](docs/evidence/pods-platform-addons-c.png) |
 |:---:|:---:|:---:|
@@ -273,7 +269,7 @@ State is versioned in S3.
 |:---:|:---:|:---:|:---:|
 | Platform stack keys | Data stores | ECR and OIDC | Secrets Manager state |
 
-### Resilience on this cluster
+### Resilience
 
 | Control | Setting |
 |---------|---------|
@@ -285,7 +281,7 @@ State is versioned in S3.
 
 ## Security
 
-These controls were on the cluster during validation, and they remain in the Terraform and the manifests.
+These controls ran on the cluster during validation and are defined in the Terraform and Kubernetes manifests.
 
 | Control | How it is applied |
 |---------|-------------------|
@@ -335,9 +331,9 @@ Beyla runs in namespace `beyla` and records HTTP in namespace `store`. Storefron
 
 | ![virtual-customer logs](docs/evidence/cloudwatch-virtual-customer-logs.png) | ![virtual-worker logs](docs/evidence/cloudwatch-virtual-worker-logs.png) | ![ai-service logs](docs/evidence/cloudwatch-ai-service-logs.png) | ![makeline-service logs](docs/evidence/cloudwatch-makeline-service-logs.png) |
 |:---:|:---:|:---:|:---:|
-| virtual-customer logs | virtual-worker logs | ai-service logs | makeline-service logs |
+| virtual-customer | virtual-worker | ai-service | makeline-service |
 | ![order-service logs](docs/evidence/cloudwatch-order-service-logs.png) | ![product-service logs](docs/evidence/cloudwatch-product-service-logs.png) | ![store-front logs](docs/evidence/cloudwatch-store-front-logs.png) | ![store-admin logs](docs/evidence/cloudwatch-store-admin-logs.png) |
-| order-service logs | product-service logs | store-front logs | store-admin logs |
+| order-service | product-service | store-front | store-admin |
 
 ### Traces
 
@@ -345,15 +341,11 @@ Beyla runs in namespace `beyla` and records HTTP in namespace `store`. Storefron
 
 *Tempo: store-front POST /api/orders.*
 
-| ![store-admin products](docs/evidence/tempo-store-admin-products.png) | ![product-service](docs/evidence/tempo-product-service-get.png) | ![order-service](docs/evidence/tempo-order-service-post.png) |
-|:---:|:---:|:---:|
-| store-admin products | product-service | order-service |
-| ![makeline fetch](docs/evidence/tempo-makeline-order-fetch.png) | ![ai-service description](docs/evidence/tempo-ai-service-description.png) | ![virtual-customer](docs/evidence/tempo-virtual-customer-post.png) |
-| Makeline fetch | ai-service description | virtual-customer |
-
-| ![virtual-worker](docs/evidence/tempo-virtual-worker-fetch.png) |
-|:---:|
-| virtual-worker |
+| ![store-admin traces](docs/evidence/tempo-store-admin-products.png) | ![product-service traces](docs/evidence/tempo-product-service-get.png) | ![order-service traces](docs/evidence/tempo-order-service-post.png) | ![makeline-service traces](docs/evidence/tempo-makeline-order-fetch.png) |
+|:---:|:---:|:---:|:---:|
+| store-admin | product-service | order-service | makeline-service |
+| ![ai-service traces](docs/evidence/tempo-ai-service-description.png) | ![virtual-customer traces](docs/evidence/tempo-virtual-customer-post.png) | ![virtual-worker traces](docs/evidence/tempo-virtual-worker-fetch.png) | |
+| ai-service | virtual-customer | virtual-worker | |
 
 ### Alerting
 
@@ -365,16 +357,16 @@ Beyla runs in namespace `beyla` and records HTTP in namespace `store`. Storefron
 
 ## Operations
 
-Scripts apply and destroy stacks in dependency order. They are run from WSL.
+Scripts, run from WSL, apply and destroy stacks in dependency order.
 
 | Script | Purpose |
 |--------|---------|
-| `platform/scripts-platform/create-platform.sh` | Apply VPC through Argo CD |
+| `platform/scripts-platform/create-platform.sh` | Apply the platform stacks, VPC through Argo CD |
 | `platform/scripts-platform/check-platform.sh` | Check the cluster, nodes, and add-ons |
 | `platform/scripts-platform/destroy-platform.sh` | Remove add-ons, then the cluster, then the state bucket |
-| `scripts-data/create-data.sh` | ECR, Secrets Manager, DynamoDB, DocumentDB, Amazon MQ |
+| `scripts-data/create-data.sh` | Create ECR, Secrets Manager, DynamoDB, DocumentDB, and Amazon MQ |
 | `scripts-data/destroy-data.sh` | Remove ECR, Secrets Manager, DynamoDB, DocumentDB, and Amazon MQ |
-| store-app `scripts-store/create-store.sh` | Repository secret, namespace, CSI classes, Argo CD applications |
+| store-app `scripts-store/create-store.sh` | Create the repository secret, namespace, CSI classes, and Argo CD applications |
 | store-app `scripts-store/check-store.sh` | Check store Applications and Ingress |
 | store-app `scripts-store/destroy-store.sh` | Remove the store Applications and Ingress |
 
@@ -404,7 +396,7 @@ Bring-up is platform, then data, then store. Teardown is the reverse. Namespace 
 |:---:|
 | Cursor |
 
-Cursor was used as a constrained assistant while building the stacks. Terraform was not applied unless asked.
+Cursor was used as a constrained assistant while building the stacks. It never ran `terraform apply` on its own.
 
 Three project skills, checked in with the platform repository, were the contract for almost every change:
 
