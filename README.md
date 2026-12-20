@@ -68,6 +68,55 @@ Application code and platform code live in two private repositories so they can 
 | store-app | Service source, Dockerfiles, the shared Helm chart, per-service values, Argo CD applications, GitHub Actions |
 | store-platform | Terraform, data stores, ECR and the GitHub OIDC role, cluster add-ons, operator scripts |
 
+Folder layout of the private repositories (directories only):
+
+```
+store-platform/
+├── platform/                     # Cluster and add-ons (one Terraform stack per folder)
+│   ├── backend/                  # S3 remote state bucket
+│   ├── vpc/                      # VPC, public+private /24s, NAT, S3 gateway endpoint
+│   ├── acm/                      # ACM *.simsoliver.com + Route 53 validation
+│   ├── eks/                      # EKS 1.34, node group, LBC, CSI, ExternalDNS, WAF
+│   ├── karpenter/                # Controller + on-demand NodePool (t3/t3a overflow)
+│   ├── cert_manager/             # cert-manager
+│   ├── metrics/                  # Metrics Server (HPA)
+│   ├── monitoring/               # kube-prometheus-stack, Grafana, Alertmanager
+│   ├── tempo/                    # Distributed traces
+│   ├── logging/                  # Fluent Bit → CloudWatch
+│   ├── otel/                     # OpenTelemetry Operator, collector, Beyla
+│   ├── argocd/                   # Argo CD on the ops ALB
+│   └── scripts-platform/         # create / check / destroy the platform
+├── github_actions_ecr/           # Private ECR repos + GitHub Actions OIDC role
+├── secrets/                      # Secrets Manager (OpenAI, Amazon MQ, DocumentDB)
+├── data/                         # Managed data plane
+│   ├── products/                 # DynamoDB store-products
+│   ├── documentdb/               # Completed orders
+│   └── mq/                       # Amazon MQ (RabbitMQ) AMQPS 5671
+├── scripts-data/                 # create / destroy the data stores
+├── .cursor/                      # Project skills used with Cursor
+└── docs/                         # Portfolio report, operations, teardown and restore runbooks
+
+store-app/
+├── src/                          # Eight services
+│   ├── store-front/              # Vue storefront
+│   ├── store-admin/              # Vue admin UI
+│   ├── product-service/          # Rust, catalog in DynamoDB
+│   ├── order-service/            # Node.js, publishes orders to Amazon MQ
+│   ├── makeline-service/         # Go, writes completed orders to DocumentDB
+│   ├── ai-service/               # Python, product copy through OpenAI
+│   ├── virtual-customer/         # Rust shopper simulator
+│   └── virtual-worker/           # Rust worker simulator
+├── helm/                         # One shared chart (Deployment, Service, HPA, ConfigMap)
+├── helm-values/                  # One values file per service (image tags are the deploy)
+├── argocd/                       # ApplicationSet store, repository secret
+├── k8s/
+│   ├── ingress/                  # Store load balancer Ingress
+│   ├── policies/                 # Namespace, NetworkPolicy, RBAC, ResourceQuota
+│   └── secrets/                  # SecretProviderClass for Secrets Store CSI
+├── scripts-store/                # create / check / destroy the store
+└── .github/workflows/            # CI checks, per-service packaging, release images
+```
+
 ![Platform architecture: CI, VPC, data stores, and observability](docs/architecture/store-architecture.png)
 
 *Platform architecture: CI, the VPC, EKS, data stores, and observability.*
