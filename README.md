@@ -60,6 +60,52 @@ An eight-service store on Amazon EKS. It covers the work a DevOps / platform eng
 
 ## Architecture
 
+![Platform architecture: CI, VPC, data stores, and observability](docs/architecture/store-architecture.png)
+
+*Platform architecture: CI, the VPC, EKS, data stores, and observability.*
+
+Public subnets hold the internet gateway, NAT gateway, and load balancers. Private subnets hold the nodes and the data stores.
+
+Two Application Load Balancers share the edge:
+
+- **Store** (`group.name: store`), with WAF, for `store.simsoliver.com` and `store-admin.simsoliver.com`.
+- **Ops**, for Grafana and Argo CD. No WAF on this path.
+
+### Request and data path
+
+TLS terminates at the store load balancer. The storefront calls the catalog and the order API. The admin UI calls the catalog and the makeline worker. Placing an order publishes to Amazon MQ. The makeline worker consumes that queue and writes the completed order to DocumentDB. Ask AI goes from the admin UI through the catalog service to a Python service that calls OpenAI. Two simulators stay inside the cluster and have no public URL.
+
+![Service topology from the load balancer through the data stores](docs/architecture/service-architecture.png)
+
+*Service architecture from ingress through the data stores.*
+
+| Service | Language | Port | Role |
+|---------|----------|------|------|
+| store-front | Vue | 80 → 8080 | Catalog and cart (`store.simsoliver.com`) |
+| store-admin | Vue | 80 → 8081 | Products, orders, Ask AI (`store-admin.simsoliver.com`) |
+| product-service | Rust | 3002 | Catalog in DynamoDB `store-products` |
+| order-service | Node.js | 3000 | Accepts an order and publishes it to Amazon MQ |
+| makeline-service | Go | 3001 | Consumes the queue and writes completed orders to DocumentDB |
+| ai-service | Python | 5001 | Product copy through OpenAI |
+| virtual-customer | Rust | — | Shopper simulator, 20 orders per hour |
+| virtual-worker | Rust | — | Worker simulator, 10 orders per hour |
+
+### Storefront
+
+| ![Storefront catalog](docs/evidence/storefront-catalog.png) | ![Catalog continued](docs/evidence/storefront-catalog-continued.png) |
+|:---:|:---:|
+| Storefront catalog | Rest of the catalog |
+
+### Admin
+
+| ![Admin products](docs/evidence/admin-products.png) | ![Ask AI in progress](docs/evidence/admin-ask-ai-generating.png) | ![Ask AI description](docs/evidence/admin-ask-ai-generated.png) |
+|:---:|:---:|:---:|
+| Admin product list | Ask AI in progress | Ask AI description written back onto the product form |
+| ![Admin orders](docs/evidence/admin-orders.png) | ![Order detail](docs/evidence/admin-order-detail.png) | ![Order completed](docs/evidence/admin-order-completed.png) |
+| Admin orders, including simulator traffic | Order detail | Order completed |
+
+### Repositories
+
 Application code and platform code live in two private repositories. Argo CD clones only the application repository.
 
 | Repository | Owns |
@@ -107,50 +153,6 @@ store-app/
 ├── scripts-store/                # create / check / destroy the store
 └── .github/workflows/            # CI checks, per-service packaging, release images
 ```
-
-![Platform architecture: CI, VPC, data stores, and observability](docs/architecture/store-architecture.png)
-
-*Platform architecture: CI, the VPC, EKS, data stores, and observability.*
-
-Public subnets hold the internet gateway, NAT gateway, and load balancers. Private subnets hold the nodes and the data stores.
-
-Two Application Load Balancers share the edge:
-
-- **Store** (`group.name: store`), with WAF, for `store.simsoliver.com` and `store-admin.simsoliver.com`.
-- **Ops**, for Grafana and Argo CD. No WAF on this path.
-
-### Request and data path
-
-TLS terminates at the store load balancer. The storefront calls the catalog and the order API. The admin UI calls the catalog and the makeline worker. Placing an order publishes to Amazon MQ. The makeline worker consumes that queue and writes the completed order to DocumentDB. Ask AI goes from the admin UI through the catalog service to a Python service that calls OpenAI. Two simulators stay inside the cluster and have no public URL.
-
-![Service topology from the load balancer through the data stores](docs/architecture/service-architecture.png)
-
-*Service architecture from ingress through the data stores.*
-
-| Service | Language | Port | Role |
-|---------|----------|------|------|
-| store-front | Vue | 80 → 8080 | Catalog and cart (`store.simsoliver.com`) |
-| store-admin | Vue | 80 → 8081 | Products, orders, Ask AI (`store-admin.simsoliver.com`) |
-| product-service | Rust | 3002 | Catalog in DynamoDB `store-products` |
-| order-service | Node.js | 3000 | Accepts an order and publishes it to Amazon MQ |
-| makeline-service | Go | 3001 | Consumes the queue and writes completed orders to DocumentDB |
-| ai-service | Python | 5001 | Product copy through OpenAI |
-| virtual-customer | Rust | — | Shopper simulator, 20 orders per hour |
-| virtual-worker | Rust | — | Worker simulator, 10 orders per hour |
-
-### Storefront
-
-| ![Storefront catalog](docs/evidence/storefront-catalog.png) | ![Catalog continued](docs/evidence/storefront-catalog-continued.png) |
-|:---:|:---:|
-| Storefront catalog | Rest of the catalog |
-
-### Admin
-
-| ![Admin products](docs/evidence/admin-products.png) | ![Ask AI in progress](docs/evidence/admin-ask-ai-generating.png) | ![Ask AI description](docs/evidence/admin-ask-ai-generated.png) |
-|:---:|:---:|:---:|
-| Admin product list | Ask AI in progress | Ask AI description written back onto the product form |
-| ![Admin orders](docs/evidence/admin-orders.png) | ![Order detail](docs/evidence/admin-order-detail.png) | ![Order completed](docs/evidence/admin-order-completed.png) |
-| Admin orders, including simulator traffic | Order detail | Order completed |
 
 ---
 
