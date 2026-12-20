@@ -5,13 +5,13 @@
 </p>
 
 <p align="center">
-  <a href="https://www.terraform.io/"><img src="https://img.shields.io/badge/IaC-Terraform-7B42BC.svg" alt="Terraform"></a>
-  <a href="https://aws.amazon.com/"><img src="https://img.shields.io/badge/Cloud-AWS%20us--east--1-232F3E.svg" alt="AWS"></a>
-  <a href="https://aws.amazon.com/eks/"><img src="https://img.shields.io/badge/Orchestration-Amazon%20EKS-FF9900.svg" alt="EKS"></a>
-  <a href="https://helm.sh/"><img src="https://img.shields.io/badge/Packaging-Helm-0F1689.svg" alt="Helm"></a>
-  <a href="https://argo-cd.readthedocs.io/"><img src="https://img.shields.io/badge/CD-Argo%20CD-EF7B4D.svg" alt="Argo CD"></a>
-  <a href="https://karpenter.sh/"><img src="https://img.shields.io/badge/Autoscaling-Karpenter-FFA500.svg" alt="Karpenter"></a>
-  <a href="https://github.com/oliversims/aws-eks-store-platform"><img src="https://img.shields.io/badge/App-store--app-24292F.svg" alt="App repo"></a>
+  <a href="https://www.terraform.io/"><img src="https://img.shields.io/badge/IaC-Terraform-7B42BC.svg" height="24" alt="Terraform"></a>
+  <a href="https://aws.amazon.com/"><img src="https://img.shields.io/badge/Cloud-AWS%20us--east--1-232F3E.svg" height="24" alt="AWS"></a>
+  <a href="https://aws.amazon.com/eks/"><img src="https://img.shields.io/badge/Orchestration-Amazon%20EKS-FF9900.svg" height="24" alt="EKS"></a>
+  <a href="https://helm.sh/"><img src="https://img.shields.io/badge/Packaging-Helm-0F1689.svg" height="24" alt="Helm"></a>
+  <a href="https://argo-cd.readthedocs.io/"><img src="https://img.shields.io/badge/CD-Argo%20CD-EF7B4D.svg" height="24" alt="Argo CD"></a>
+  <a href="https://karpenter.sh/"><img src="https://img.shields.io/badge/Autoscaling-Karpenter-FFA500.svg" height="24" alt="Karpenter"></a>
+  <a href="https://github.com/oliversims/aws-eks-store-platform"><img src="https://img.shields.io/badge/App-store--app-24292F.svg" height="24" alt="App repo"></a>
 </p>
 
 **DevOps Platform Portfolio** · **Oliver Sims**
