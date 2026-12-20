@@ -73,7 +73,7 @@ Two Application Load Balancers share the edge:
 
 ### Request and data path
 
-TLS terminates at the store load balancer. The storefront calls the catalog and the order API. The admin UI calls the catalog and the makeline worker. Placing an order publishes to Amazon MQ. The makeline worker consumes that queue and writes the completed order to DocumentDB. Ask AI goes from the admin UI through the catalog service to a Python service that calls OpenAI. Two simulators stay inside the cluster and have no public URL.
+TLS terminates at the store load balancer. Orders flow from the storefront through Amazon MQ to DocumentDB, the catalog lives in DynamoDB, and Ask AI reaches OpenAI through a Python service.
 
 ![Service topology from the load balancer through the data stores](docs/architecture/service-architecture.png)
 
