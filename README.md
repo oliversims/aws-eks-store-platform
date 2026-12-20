@@ -5,24 +5,28 @@
 </p>
 
 <p align="center">
-  <a href="https://www.terraform.io/"><img src="https://img.shields.io/badge/IaC-Terraform-7B42BC.svg" height="24" alt="Terraform"></a>
-  <a href="https://aws.amazon.com/"><img src="https://img.shields.io/badge/Cloud-AWS%20us--east--1-232F3E.svg" height="24" alt="AWS"></a>
-  <a href="https://aws.amazon.com/eks/"><img src="https://img.shields.io/badge/Orchestration-Amazon%20EKS-FF9900.svg" height="24" alt="EKS"></a>
-  <a href="https://helm.sh/"><img src="https://img.shields.io/badge/Packaging-Helm-0F1689.svg" height="24" alt="Helm"></a>
-  <a href="https://argo-cd.readthedocs.io/"><img src="https://img.shields.io/badge/CD-Argo%20CD-EF7B4D.svg" height="24" alt="Argo CD"></a>
-  <a href="https://karpenter.sh/"><img src="https://img.shields.io/badge/Autoscaling-Karpenter-FFA500.svg" height="24" alt="Karpenter"></a>
-  <a href="https://github.com/features/actions"><img src="https://img.shields.io/badge/CI-GitHub%20Actions-2088FF.svg" height="24" alt="GitHub Actions"></a>
+  <a href="https://www.terraform.io/"><img src="https://img.shields.io/badge/IaC-Terraform-7B42BC.svg" alt="Terraform"></a>
+  <a href="https://aws.amazon.com/"><img src="https://img.shields.io/badge/Cloud-AWS%20us--east--1-232F3E.svg" alt="AWS"></a>
+  <a href="https://aws.amazon.com/eks/"><img src="https://img.shields.io/badge/Orchestration-Amazon%20EKS-FF9900.svg" alt="EKS"></a>
+  <a href="https://helm.sh/"><img src="https://img.shields.io/badge/Packaging-Helm-0F1689.svg" alt="Helm"></a>
+  <a href="https://argo-cd.readthedocs.io/"><img src="https://img.shields.io/badge/CD-Argo%20CD-EF7B4D.svg" alt="Argo CD"></a>
+  <a href="https://karpenter.sh/"><img src="https://img.shields.io/badge/Autoscaling-Karpenter-FFA500.svg" alt="Karpenter"></a>
+  <a href="https://github.com/oliversims/aws-eks-store-platform"><img src="https://img.shields.io/badge/App-store--app-24292F.svg" alt="App repo"></a>
 </p>
 
-**DevOps Platform Portfolio** · **Oliver Sims**
+DevOps portfolio · Oliver Sims
 
-| **Region** | **DNS zone** | **Environment** | **Cluster** | **Release in evidence** |
-|------------|--------------|-----------------|-------------|-------------------------|
-| `us-east-1` | `simsoliver.com` | `store-dev` | `store-dev-store` | `v1.0.1` |
+An eight-service store on Amazon EKS. Terraform owns the platform. GitHub Actions builds images into private ECR. Helm values in Git are the deploy contract. Argo CD reconciles the cluster. A published GitHub Release is the only path that changes what the cluster runs.
 
-> **Note:** This repository is the public portfolio write-up. Application source, Terraform, Helm, Kubernetes manifests, and operator scripts remain in **private** repositories and are available on request. After end-to-end validation, **all AWS infrastructure was destroyed** to avoid ongoing EKS, NAT, and load balancer cost. Screenshots below are from that live run.
+> **Note:** This repository is the public portfolio write-up. Application source, Terraform, Helm, Kubernetes manifests, and operator scripts remain in **private** repositories and are available on request. After end-to-end validation, **all AWS infrastructure was destroyed** to avoid ongoing EKS, NAT, and load balancer cost. Screenshots in this report are from that run. The same stacks recreate from the runbooks in the private repositories.
 
----
+| Setting | Value |
+|---------|-------|
+| Region | `us-east-1` |
+| Environment | `store-dev` |
+| Cluster | `store-dev-store` |
+| DNS | `simsoliver.com` |
+| Release in evidence | `v1.0.1` |
 
 ## Contents
 
@@ -40,8 +44,6 @@
 ---
 
 ## What was built
-
-An eight-service store on Amazon EKS. Terraform owns the platform. GitHub Actions builds images into private ECR. Helm values in Git are the deploy contract. Argo CD reconciles the cluster. A published GitHub Release is the only path that changes what the cluster runs.
 
 | Area | What was built |
 |------|----------------|
