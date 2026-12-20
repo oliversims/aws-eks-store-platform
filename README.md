@@ -14,7 +14,7 @@
   <a href="https://github.com/oliversims/aws-eks-store-platform"><img src="https://img.shields.io/badge/App-store--app-24292F.svg" alt="App repo"></a>
 </p>
 
-DevOps portfolio · Oliver Sims
+**DevOps Platform Portfolio** · **Oliver Sims**
 
 An eight-service store on Amazon EKS. Terraform owns the platform. GitHub Actions builds images into private ECR. Helm values in Git are the deploy contract. Argo CD reconciles the cluster. A published GitHub Release is the only path that changes what the cluster runs.
 
