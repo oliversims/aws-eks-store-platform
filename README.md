@@ -39,8 +39,7 @@ An eight-service store on Amazon EKS. It covers the work a DevOps / platform eng
 7. [Operations](#operations)
 8. [Design choices](#design-choices)
 9. [Working with AI](#working-with-ai)
-10. [Where to read the code](#where-to-read-the-code)
-11. [Outcomes](#outcomes)
+10. [Outcomes](#outcomes)
 
 ---
 
@@ -50,7 +49,7 @@ An eight-service store on Amazon EKS. It covers the work a DevOps / platform eng
 |------|----------------|
 | Infrastructure | Terraform, one stack per concern, remote state in S3. Later stacks read earlier ones with `terraform_remote_state`. |
 | Compute | EKS 1.34, three private `t3.large` nodes, Karpenter for overflow. |
-| Delivery | GitHub Actions with OIDC to private ECR. CI must pass before an image is published. A GitHub Release opens a pull request that bumps Helm image tags. Argo CD syncs from Git. GitHub Actions never talks to the cluster. |
+| Delivery | GitHub Actions with OIDC to private ECR. A GitHub Release opens a pull request that bumps Helm image tags. Argo CD syncs from Git. |
 | Data | DynamoDB for the catalog, Amazon MQ (RabbitMQ) for orders, DocumentDB for completed orders. |
 | Edge | Two Application Load Balancers. ACM and Route 53 on `*.simsoliver.com`. WAF on the store load balancer only. |
 | Security | Private subnets, Secrets Manager with Secrets Store CSI, EKS Pod Identity, IMDSv2, Pod Security Admission `restricted`, default-deny NetworkPolicy, ResourceQuota, image scanning. |
@@ -61,7 +60,7 @@ An eight-service store on Amazon EKS. It covers the work a DevOps / platform eng
 
 ## Architecture
 
-Application code and platform code live in two private repositories so they can change on different schedules. Argo CD clones only the application repository.
+Application code and platform code live in two private repositories. Argo CD clones only the application repository.
 
 | Repository | Owns |
 |------------|------|
@@ -97,17 +96,9 @@ store-platform/
 └── docs/                         # Portfolio report, operations, teardown and restore runbooks
 
 store-app/
-├── src/                          # Eight services
-│   ├── store-front/              # Vue storefront
-│   ├── store-admin/              # Vue admin UI
-│   ├── product-service/          # Rust, catalog in DynamoDB
-│   ├── order-service/            # Node.js, publishes orders to Amazon MQ
-│   ├── makeline-service/         # Go, writes completed orders to DocumentDB
-│   ├── ai-service/               # Python, product copy through OpenAI
-│   ├── virtual-customer/         # Rust shopper simulator
-│   └── virtual-worker/           # Rust worker simulator
+├── src/<service>/                # Source and Dockerfile for each of the eight services
 ├── helm/                         # One shared chart (Deployment, Service, HPA, ConfigMap)
-├── helm-values/                  # One values file per service (image tags are the deploy)
+├── helm-values/                  # One values file per service
 ├── argocd/                       # ApplicationSet store, repository secret
 ├── k8s/
 │   ├── ingress/                  # Store load balancer Ingress
@@ -121,7 +112,7 @@ store-app/
 
 *Platform architecture: CI, the VPC, EKS, data stores, and observability.*
 
-Public subnets hold the internet gateway, NAT gateway, and load balancers. Private subnets hold the nodes and the data stores. The managed node group is the baseline. Karpenter adds nodes when the baseline is full.
+Public subnets hold the internet gateway, NAT gateway, and load balancers. Private subnets hold the nodes and the data stores.
 
 Two Application Load Balancers share the edge:
 
@@ -130,7 +121,7 @@ Two Application Load Balancers share the edge:
 
 ### Request and data path
 
-TLS terminates at the store load balancer. The storefront calls the catalog and the order API. The admin UI calls the catalog and the makeline worker. Placing an order publishes to Amazon MQ. The makeline worker consumes that queue and writes the completed order to DocumentDB. The catalog is a DynamoDB table. Ask AI goes from the admin UI through the catalog service to a Python service that calls OpenAI. Two simulators stay inside the cluster and have no public URL.
+TLS terminates at the store load balancer. The storefront calls the catalog and the order API. The admin UI calls the catalog and the makeline worker. Placing an order publishes to Amazon MQ. The makeline worker consumes that queue and writes the completed order to DocumentDB. Ask AI goes from the admin UI through the catalog service to a Python service that calls OpenAI. Two simulators stay inside the cluster and have no public URL.
 
 ![Service topology from the load balancer through the data stores](docs/architecture/service-architecture.png)
 
@@ -146,10 +137,6 @@ TLS terminates at the store load balancer. The storefront calls the catalog and 
 | ai-service | Python | 5001 | Product copy through OpenAI |
 | virtual-customer | Rust | — | Shopper simulator, 20 orders per hour |
 | virtual-worker | Rust | — | Worker simulator, 10 orders per hour |
-
-The six workloads behind a Kubernetes Service autoscale from 3 to 6 replicas at 70% CPU. Pods spread across three availability zones (`maxSkew: 1`, `DoNotSchedule`). The simulators run as three fixed replicas and have no Service.
-
-The screenshots below are from the live run over HTTPS. Those hostnames are not served after teardown.
 
 ### Storefront
 
@@ -169,13 +156,13 @@ The screenshots below are from the live run over HTTPS. Those hostnames are not 
 
 ## Delivery
 
-A push to `main` builds the service that changed. A GitHub Release is the only path that changes what the cluster runs. Cluster credentials are not available to GitHub Actions.
+A push to `main` builds the service that changed. Cluster credentials are not available to GitHub Actions.
 
 **Delivery flow:** GitHub Release → CI checks → eight images pushed to ECR → pull request that bumps Helm image tags → reviewed merge → Argo CD syncs the cluster.
 
 ### Continuous integration
 
-Workflows live in the application repository. GitHub Actions assumes IAM role `store-dev-github-actions-ecr` through OIDC. The repository does not store an AWS access key.
+Workflows live in the application repository. GitHub Actions assumes IAM role `store-dev-github-actions-ecr` through OIDC.
 
 Every `package-*.yaml` workflow calls `ci-checks.yaml` first. Format, unit tests, secret scanning, and SAST must pass or the image is not published. Dependency audit and Trivy still run and print findings; they do not fail the job, because transitive CVEs change every week. ECR scan-on-push tracks those.
 
@@ -226,7 +213,7 @@ The contract is `argocd/store.yaml` in the application repository:
 | `store-policies` | `k8s/policies` | NetworkPolicy, ResourceQuota, RBAC, Pod Security Admission labels |
 | `store-ingress` | `k8s/ingress` | Store load balancer Ingress |
 
-Sync is automated, with prune and self-heal. Image tags in Git are the deploy.
+Sync is automated, with prune and self-heal.
 
 | ![Argo CD sign-in](docs/evidence/argocd-login.png) |
 |:---:|
@@ -250,7 +237,7 @@ Each Terraform folder is its own state. Apply order is the dependency order.
 
 **Data and delivery identity:** `github_actions_ecr` → `secrets` → `products` → `documentdb` → `mq`
 
-State is versioned in S3. OpenAI and Slack values stay in local files that `.gitignore` excludes.
+State is versioned in S3.
 
 ### Network
 
@@ -261,8 +248,8 @@ State is versioned in S3. OpenAI and Slack values stay in local files that `.git
 
 ### Compute and data
 
-- EKS 1.34. API authentication mode `API_AND_CONFIG_MAP`. Control-plane logs (api, audit, authenticator, controllerManager, scheduler) kept for 7 days.
-- Managed group `store-dev-private-ng`: 3 × `t3.large` (minimum 1, maximum 6), Amazon Linux 2023, encrypted gp3, IMDSv2 required.
+- EKS 1.34. API authentication mode `API_AND_CONFIG_MAP`.
+- Managed group `store-dev-private-ng`: 3 × `t3.large` (minimum 1, maximum 6), Amazon Linux 2023, gp3 volumes.
 - Karpenter NodePool: on-demand `t3` and `t3a` in the same three zones, consolidate when empty or underutilized, CPU limit 50.
 - DynamoDB table `store-products` with point-in-time recovery. Amazon MQ RabbitMQ on AMQPS 5671. DocumentDB cluster `store-dev-orderdb`.
 
@@ -288,15 +275,9 @@ State is versioned in S3. OpenAI and Slack values stay in local files that `.git
 
 | Control | Setting |
 |---------|---------|
-| Horizontal pod autoscaling | 3–6 replicas at 70% CPU on the six served workloads |
-| Simulators | 3 replicas each |
-| Topology spread | `maxSkew: 1` on zone, `DoNotSchedule` |
-| NetworkPolicy | Default deny in `store`. Ingress is per service. Egress is DNS, Pod Identity, HTTPS, Amazon MQ, and DocumentDB where the workload needs them. |
-| Quotas | ResourceQuota on `store` |
-| WAF | `AWSManagedRulesCommonRuleSet` on the store load balancer |
-| Overflow capacity | Karpenter, beside the managed group |
-
-This is one environment. The controls above are the production-shaped baseline that ran on `store-dev`.
+| Horizontal pod autoscaling | 3–6 replicas at 70% CPU on the six workloads behind a Kubernetes Service |
+| Simulators | 3 fixed replicas each, no Service |
+| Topology spread | Pods spread across three availability zones (`maxSkew: 1`, `DoNotSchedule`) |
 
 ---
 
@@ -306,16 +287,16 @@ These controls were on the cluster during validation, and they remain in the Ter
 
 | Control | How it is applied |
 |---------|-------------------|
-| Secrets | AWS Secrets Manager. Secrets Store CSI syncs them into the namespace. Secret files are not in Git. |
+| Secrets | AWS Secrets Manager. Secrets Store CSI syncs them into the namespace. |
 | CI identity | GitHub OIDC to `store-dev-github-actions-ecr`. No long-lived key in GitHub. |
 | Workload identity | EKS Pod Identity for DynamoDB and for reading secrets. Pods do not carry access keys. Instance metadata `169.254.169.254` is blocked. |
 | Pod security | Namespace `store` enforces Pod Security Admission `restricted`. Workloads run as non-root, drop `ALL` capabilities, use `RuntimeDefault` seccomp, and a read-only root filesystem. |
-| Network | Private subnets for nodes and data. Default-deny NetworkPolicy in `store`. Who may call whom is in `k8s/policies/network-policy.yaml`. |
-| Edge | WAF on the store load balancer. Grafana and Argo CD are on the ops load balancer. |
-| Images | Private ECR, immutable tags, scan on push. Untagged images expire after one day. CI runs Gitleaks, Semgrep, and Trivy before a push to ECR. |
+| Network | Private subnets for nodes and data. Default-deny NetworkPolicy in `store`, with ingress allowed per service. Egress is DNS, Pod Identity, HTTPS, Amazon MQ, and DocumentDB where the workload needs them. Who may call whom is in `k8s/policies/network-policy.yaml`. ResourceQuota caps the namespace. |
+| Edge | WAF (`AWSManagedRulesCommonRuleSet`) on the store load balancer. |
+| Images | Private ECR, immutable tags, scan on push. Untagged images expire after one day. |
 | Nodes | IMDSv2 required (`http_tokens = required`). Encrypted EBS. Karpenter hop limit 1. |
-| Audit | EKS control-plane logs, including the audit log, retained 7 days. |
-| Terraform | Variable files that hold secrets are gitignored. |
+| Audit | EKS control-plane logs (api, audit, authenticator, controllerManager, scheduler), retained 7 days. |
+| Out of Git | `.tfvars`, Terraform state, the OpenAI key, the Slack webhook, and personal access tokens are gitignored and were never committed. |
 
 ---
 
@@ -382,7 +363,7 @@ Beyla runs in namespace `beyla` and records HTTP in namespace `store`. Storefron
 
 ## Operations
 
-Scripts apply and destroy stacks in dependency order. They are run from WSL. Passwords, personal access tokens, and API keys stay out of Git.
+Scripts apply and destroy stacks in dependency order. They are run from WSL.
 
 | Script | Purpose |
 |--------|---------|
@@ -397,17 +378,6 @@ Scripts apply and destroy stacks in dependency order. They are run from WSL. Pas
 
 Bring-up is platform, then data, then store. Teardown is the reverse. Namespace `store` has to be gone, and Karpenter nodes drained, before the cluster is destroyed.
 
-Step-by-step notes live in the private platform repository.
-
-Hostnames from the validated run:
-
-| Use | Hostname |
-|-----|----------|
-| Storefront | `store.simsoliver.com` |
-| Admin | `store-admin.simsoliver.com` |
-| Grafana | `grafana.simsoliver.com` |
-| Argo CD | `argocd.simsoliver.com` |
-
 ---
 
 ## Design choices
@@ -416,15 +386,13 @@ Hostnames from the validated run:
 
 **A release edits Git, and a merge deploys.** SHA builds prove an image can be produced. Only a release moves the tag that Argo CD will roll out, and a person reviews and merges that pull request.
 
-**CI before the image.** Lint, tests, secret scanning, and SAST gate the publish. GitHub Actions never receives a kubeconfig.
-
 **Managed nodes plus Karpenter.** The managed group is predictable capacity. Karpenter covers bursts and consolidates when the extra nodes are idle.
 
 **Two load balancers.** Customer traffic can take a WAF rule set. Grafana and Argo CD stay off that path.
 
 **One NAT gateway.** Enough for a single environment, and the main reason a forgotten cluster gets expensive. The destroy scripts exist so the account can go back to zero.
 
-**One environment.** Production-shaped controls (private networking, policy, identity, WAF, audit logs) ran on `store-dev`. The account was torn down after the evidence was captured.
+**One environment.** Production-shaped controls (private networking, policy, identity, WAF, audit logs) ran on `store-dev`.
 
 ---
 
@@ -434,7 +402,7 @@ Hostnames from the validated run:
 |:---:|
 | Cursor |
 
-Cursor was used as a constrained assistant while building the stacks. Terraform was not applied unless asked. Every change was reviewed before apply.
+Cursor was used as a constrained assistant while building the stacks. Terraform was not applied unless asked.
 
 Three project skills, checked in with the platform repository, were the contract for almost every change:
 
@@ -444,35 +412,7 @@ Three project skills, checked in with the platform repository, were the contract
 | `yaml-deploy-review` | Check Helm values, Argo CD, Ingress, Karpenter, and GitHub Actions for names that would break sync, image pull, or TLS. |
 | `prod-k8s-security` | Check a fixed list: WAF, NetworkPolicy, Pod Identity, IMDSv2, audit logs, ResourceQuota. Add what is missing in this repository. |
 
-The loop was to point the assistant at one stack, require it to read the skill first, review the diff, then apply and check the result in AWS, Argo CD, or Grafana. `.tfvars`, state, the OpenAI secret, the Slack webhook, and personal access tokens were not committed.
-
----
-
-## Where to read the code
-
-The layout below is the private repositories. Source is available on request.
-
-**store-platform**
-
-| Area | Path |
-|------|------|
-| Platform stacks | `platform/{backend,vpc,acm,eks,karpenter,cert_manager,metrics,monitoring,tempo,logging,otel,argocd}/` |
-| ECR and GitHub OIDC | `github_actions_ecr/` |
-| Secrets Manager | `secrets/` |
-| Data stores | `data/{products,documentdb,mq}/` |
-| Scripts | `platform/scripts-platform/`, `scripts-data/` |
-
-**store-app**
-
-| Area | Path |
-|------|------|
-| Helm chart | `helm/` |
-| Per-service values | `helm-values/` |
-| Argo CD | `argocd/store.yaml` |
-| Ingress and policies | `k8s/ingress/store.yaml`, `k8s/policies/` |
-| CI | `.github/workflows/ci-checks.yaml` |
-| Image workflows | `.github/workflows/release-container-images.yaml`, `.github/workflows/package-*.yaml` |
-| Services | `src/<service>/` |
+The loop was to point the assistant at one stack, require it to read the skill first, review the diff, then apply and check the result in AWS, Argo CD, or Grafana.
 
 ---
 
