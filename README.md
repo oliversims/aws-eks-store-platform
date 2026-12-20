@@ -191,9 +191,9 @@ Release `v1.0.1` built all eight images in about ten minutes and opened the Helm
 
 ### ECR image tags
 
-![Private ECR repositories](docs/evidence/ecr-private-repositories.png)
-
-*Private ECR repositories, one per service.*
+| ![Private ECR repositories](docs/evidence/ecr-private-repositories.png) |
+|:---:|
+| Private ECR repositories, one per service |
 
 Tags are immutable. Each repository shows release tag `v1.0.1` and the SHA tags from `main`.
 
@@ -261,9 +261,9 @@ Each Terraform folder is its own stack, with its own state in a versioned S3 buc
 
 ### S3 remote state
 
-![Remote state prefixes](docs/evidence/s3-tfstate-prefixes.png)
-
-*Remote state prefixes in S3, one key prefix per stack.*
+| ![Remote state prefixes](docs/evidence/s3-tfstate-prefixes.png) |
+|:---:|
+| Remote state prefixes in S3, one key prefix per stack |
 
 | ![Platform state keys](docs/evidence/s3-tfstate-platform.png) | ![Data store state](docs/evidence/s3-tfstate-data.png) | ![ECR and OIDC state](docs/evidence/s3-tfstate-github-actions-ecr.png) | ![Secrets Manager state](docs/evidence/s3-tfstate-secrets.png) |
 |:---:|:---:|:---:|:---:|
@@ -325,9 +325,9 @@ Beyla runs in namespace `beyla` and records HTTP in namespace `store`. Storefron
 
 ### Logs
 
-![CloudWatch log groups](docs/evidence/cloudwatch-log-groups.png)
-
-*CloudWatch groups for each service, the control plane, and Amazon MQ.*
+| ![CloudWatch log groups](docs/evidence/cloudwatch-log-groups.png) |
+|:---:|
+| CloudWatch log groups for each service, the control plane, and Amazon MQ |
 
 | ![virtual-customer logs](docs/evidence/cloudwatch-virtual-customer-logs.png) | ![virtual-worker logs](docs/evidence/cloudwatch-virtual-worker-logs.png) | ![ai-service logs](docs/evidence/cloudwatch-ai-service-logs.png) | ![makeline-service logs](docs/evidence/cloudwatch-makeline-service-logs.png) |
 |:---:|:---:|:---:|:---:|
