@@ -177,17 +177,22 @@ Every `package-*.yaml` workflow calls `ci-checks.yaml` first. Format, unit tests
 
 ### Release run and pull request
 
-| ![GitHub](docs/evidence/github-logo.png) |
-|:---:|
-| GitHub |
-
 Release `v1.0.1` built all eight images in about ten minutes and opened the Helm-values pull request **#4**. Merging it to `main` was the deploy, and Argo CD reconciled that commit.
 
-| ![Release queued](docs/evidence/github-actions-release-queued.png) | ![Release v1.0.1 success](docs/evidence/github-actions-release-success.png) |
-|:---:|:---:|
-| Release queued | Release v1.0.1: eight images published, then Helm values updated |
-| ![Helm-values pull request opened](docs/evidence/github-pr-helm-values-open.png) | ![Helm-values pull request merged](docs/evidence/github-pr-helm-values-merged.png) |
-| The `github-actions` bot opened the Helm-values pull request | Pull request #4 merged to `main` |
+<table>
+  <tr><td colspan="2" align="center"><img src="docs/evidence/github-logo.png" alt="GitHub"></td></tr>
+  <tr><td colspan="2" align="center">GitHub</td></tr>
+  <tr>
+    <td align="center"><img src="docs/evidence/github-actions-release-queued.png" alt="Release queued"></td>
+    <td align="center"><img src="docs/evidence/github-actions-release-success.png" alt="Release v1.0.1 success"></td>
+  </tr>
+  <tr><td align="center">Release queued</td><td align="center">Release v1.0.1: eight images published, then Helm values updated</td></tr>
+  <tr>
+    <td align="center"><img src="docs/evidence/github-pr-helm-values-open.png" alt="Helm-values pull request opened"></td>
+    <td align="center"><img src="docs/evidence/github-pr-helm-values-merged.png" alt="Helm-values pull request merged"></td>
+  </tr>
+  <tr><td align="center">The <code>github-actions</code> bot opened the Helm-values pull request</td><td align="center">Pull request #4 merged to <code>main</code></td></tr>
+</table>
 
 ### ECR image tags
 
@@ -226,13 +231,15 @@ The contract is `argocd/store.yaml` in the application repository:
 
 Sync is automated, with prune and self-heal. Queue host, queue URI, and the DocumentDB URI are Terraform outputs, set in Helm values before the first sync. Usernames and passwords stay in Secrets Manager, and Secrets Store CSI mounts them into the pods.
 
-| ![Argo CD sign-in](docs/evidence/argocd-login.png) |
-|:---:|
-| Argo CD sign-in |
-
-| ![Argo CD store applications](docs/evidence/argocd-store-apps.png) | ![Argo CD simulators](docs/evidence/argocd-store-simulators.png) |
-|:---:|:---:|
-| Store services, ingress, and policies Healthy and Synced | virtual-customer and virtual-worker on the same ApplicationSet |
+<table>
+  <tr><td colspan="2" align="center"><img src="docs/evidence/argocd-login.png" alt="Argo CD sign-in"></td></tr>
+  <tr><td colspan="2" align="center">Argo CD sign-in</td></tr>
+  <tr>
+    <td align="center"><img src="docs/evidence/argocd-store-apps.png" alt="Argo CD store applications"></td>
+    <td align="center"><img src="docs/evidence/argocd-store-simulators.png" alt="Argo CD simulators"></td>
+  </tr>
+  <tr><td align="center">Store services, ingress, and policies Healthy and Synced</td><td align="center">virtual-customer and virtual-worker on the same ApplicationSet</td></tr>
+</table>
 
 Ten applications, all Healthy and Synced to the application repository at `HEAD`.
 
@@ -260,13 +267,16 @@ Each Terraform folder is its own stack, with its own state in a versioned S3 buc
 - Karpenter NodePool: on-demand `t3` and `t3a` in the same three zones, consolidate when empty or underutilized, CPU limit 50.
 - DynamoDB table `store-products` with point-in-time recovery. Amazon MQ RabbitMQ on AMQPS 5671. DocumentDB cluster `store-dev-orderdb`.
 
-| ![Compute nodes Ready](docs/evidence/compute-nodes-ready.png) |
-|:---:|
-| Three `t3.large` nodes Ready |
-
-| ![Add-ons on the first node](docs/evidence/pods-platform-addons-a.png) | ![Add-ons on the second node](docs/evidence/pods-platform-addons-b.png) | ![ExternalDNS, Pod Identity, and EBS CSI](docs/evidence/pods-platform-addons-c.png) |
-|:---:|:---:|:---:|
-| Add-ons on the first node | Add-ons on the second node | ExternalDNS, Pod Identity, and EBS CSI |
+<table>
+  <tr><td colspan="3" align="center"><img src="docs/evidence/compute-nodes-ready.png" alt="Compute nodes Ready"></td></tr>
+  <tr><td colspan="3" align="center">Three <code>t3.large</code> nodes Ready</td></tr>
+  <tr>
+    <td align="center"><img src="docs/evidence/pods-platform-addons-a.png" alt="Add-ons on the first node"></td>
+    <td align="center"><img src="docs/evidence/pods-platform-addons-b.png" alt="Add-ons on the second node"></td>
+    <td align="center"><img src="docs/evidence/pods-platform-addons-c.png" alt="ExternalDNS, Pod Identity, and EBS CSI"></td>
+  </tr>
+  <tr><td align="center">Add-ons on the first node</td><td align="center">Add-ons on the second node</td><td align="center">ExternalDNS, Pod Identity, and EBS CSI</td></tr>
+</table>
 
 ### S3 remote state
 
@@ -326,15 +336,20 @@ Beyla runs in namespace `beyla` and records HTTP in namespace `store`. Storefron
 
 ### Metrics
 
-| ![Grafana sign-in](docs/evidence/grafana-login.png) |
-|:---:|
-| Grafana sign-in |
-
-| ![CPU and memory](docs/evidence/grafana-store-cpu-memory.png) | ![Memory and network](docs/evidence/grafana-store-memory-network.png) |
-|:---:|:---:|
-| CPU and memory in namespace store while orders were flowing | Memory and network |
-| ![Pod network](docs/evidence/grafana-store-pod-network.png) | ![Drops and disk IO](docs/evidence/grafana-store-io-drops.png) |
-| Pod network | Drops and disk IO |
+<table>
+  <tr><td colspan="2" align="center"><img src="docs/evidence/grafana-login.png" alt="Grafana sign-in"></td></tr>
+  <tr><td colspan="2" align="center">Grafana sign-in</td></tr>
+  <tr>
+    <td align="center"><img src="docs/evidence/grafana-store-cpu-memory.png" alt="CPU and memory"></td>
+    <td align="center"><img src="docs/evidence/grafana-store-memory-network.png" alt="Memory and network"></td>
+  </tr>
+  <tr><td align="center">CPU and memory in namespace store while orders were flowing</td><td align="center">Memory and network</td></tr>
+  <tr>
+    <td align="center"><img src="docs/evidence/grafana-store-pod-network.png" alt="Pod network"></td>
+    <td align="center"><img src="docs/evidence/grafana-store-io-drops.png" alt="Drops and disk IO"></td>
+  </tr>
+  <tr><td align="center">Pod network</td><td align="center">Drops and disk IO</td></tr>
+</table>
 
 ### Logs
 
