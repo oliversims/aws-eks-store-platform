@@ -16,7 +16,7 @@
 
 **DevOps Platform Portfolio** · **Oliver Sims**
 
-An eight-service store on Amazon EKS. Terraform owns the platform. GitHub Actions builds images into private ECR. Helm values in Git are the deploy contract. Argo CD reconciles the cluster. A published GitHub Release is the only path that changes what the cluster runs.
+An eight-service store on Amazon EKS. It covers the work a DevOps / platform engineer owns day to day: infrastructure as code, secure networking, container delivery, GitOps, observability, and operations. Terraform owns the platform. GitHub Actions builds images into private ECR. Helm values in Git are the deploy contract. Argo CD reconciles the cluster. A published GitHub Release is the only path that changes what the cluster runs.
 
 > **Note:** This repository is the public portfolio write-up. Application source, Terraform, Helm, Kubernetes manifests, and operator scripts remain in **private** repositories and are available on request. After end-to-end validation, **all AWS infrastructure was destroyed** to avoid ongoing EKS, NAT, and load balancer cost. Screenshots in this report are from that run. The same stacks recreate from the runbooks in the private repositories.
 
@@ -40,6 +40,7 @@ An eight-service store on Amazon EKS. Terraform owns the platform. GitHub Action
 8. [Design choices](#design-choices)
 9. [Working with AI](#working-with-ai)
 10. [Where to read the code](#where-to-read-the-code)
+11. [Outcomes](#outcomes)
 
 ---
 
@@ -120,6 +121,8 @@ The screenshots below are from the live run over HTTPS. Those hostnames are not 
 ## Delivery
 
 A push to `main` builds the service that changed. A GitHub Release is the only path that changes what the cluster runs. Cluster credentials are not available to GitHub Actions.
+
+**Delivery flow:** GitHub Release → CI checks → eight images pushed to ECR → pull request that bumps Helm image tags → reviewed merge → Argo CD syncs the cluster.
 
 ### Continuous integration
 
@@ -421,6 +424,19 @@ The layout below is the private repositories. Source is available on request.
 | CI | `.github/workflows/ci-checks.yaml` |
 | Image workflows | `.github/workflows/release-container-images.yaml`, `.github/workflows/package-*.yaml` |
 | Services | `src/<service>/` |
+
+---
+
+## Outcomes
+
+What this project demonstrates:
+
+1. **Release-gated GitOps delivery.** A published GitHub Release builds all eight images and opens a Helm-values pull request. A reviewed merge is the deploy, and GitHub Actions never touches the cluster.
+2. **Production-shaped EKS.** Private networking, a managed node group with Karpenter for overflow, autoscaling, and pods spread across three availability zones.
+3. **Security by default.** GitHub OIDC instead of access keys, EKS Pod Identity, Secrets Manager with Secrets Store CSI, Pod Security Admission `restricted`, default-deny NetworkPolicy, WAF, and CI that blocks the image on failed secret scanning or SAST.
+4. **Full observability.** Metrics, logs, and traces for all eight services, with Alertmanager posting to Slack.
+5. **Repeatable infrastructure and cost control.** One Terraform stack per concern with remote state, ordered create, check, and destroy scripts, and the account taken back to zero after validation.
+6. **Disciplined AI-assisted work.** Cursor working under project skills, with every change reviewed before apply.
 
 ---
 
