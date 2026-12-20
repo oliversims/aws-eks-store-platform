@@ -337,15 +337,11 @@ Beyla runs in namespace `beyla` and records HTTP in namespace `store`. Storefron
 
 ### Traces
 
-![Tempo: store-front POST /api/orders](docs/evidence/tempo-store-front-orders.png)
-
-*Tempo: store-front POST /api/orders.*
-
-| ![store-admin traces](docs/evidence/tempo-store-admin-products.png) | ![product-service traces](docs/evidence/tempo-product-service-get.png) | ![order-service traces](docs/evidence/tempo-order-service-post.png) | ![makeline-service traces](docs/evidence/tempo-makeline-order-fetch.png) |
+| ![store-front traces](docs/evidence/tempo-store-front-orders.png) | ![store-admin traces](docs/evidence/tempo-store-admin-products.png) | ![product-service traces](docs/evidence/tempo-product-service-get.png) | ![order-service traces](docs/evidence/tempo-order-service-post.png) |
 |:---:|:---:|:---:|:---:|
-| store-admin | product-service | order-service | makeline-service |
-| ![ai-service traces](docs/evidence/tempo-ai-service-description.png) | ![virtual-customer traces](docs/evidence/tempo-virtual-customer-post.png) | ![virtual-worker traces](docs/evidence/tempo-virtual-worker-fetch.png) | |
-| ai-service | virtual-customer | virtual-worker | |
+| store-front | store-admin | product-service | order-service |
+| ![makeline-service traces](docs/evidence/tempo-makeline-order-fetch.png) | ![ai-service traces](docs/evidence/tempo-ai-service-description.png) | ![virtual-customer traces](docs/evidence/tempo-virtual-customer-post.png) | ![virtual-worker traces](docs/evidence/tempo-virtual-worker-fetch.png) |
+| makeline-service | ai-service | virtual-customer | virtual-worker |
 
 ### Alerting
 
