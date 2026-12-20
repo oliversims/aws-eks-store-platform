@@ -191,17 +191,26 @@ Release `v1.0.1` built all eight images in about ten minutes and opened the Helm
 
 ### ECR image tags
 
-| ![Private ECR repositories](docs/evidence/ecr-private-repositories.png) |
-|:---:|
-| Private ECR repositories, one per service |
-
 Tags are immutable. Each repository shows release tag `v1.0.1` and the SHA tags from `main`.
 
-| ![product-service tags](docs/evidence/ecr-product-service-tags.png) | ![order-service tags](docs/evidence/ecr-order-service-tags.png) | ![store-front tags](docs/evidence/ecr-store-front-tags.png) | ![store-admin tags](docs/evidence/ecr-store-admin-tags.png) |
-|:---:|:---:|:---:|:---:|
-| product-service | order-service | store-front | store-admin |
-| ![makeline-service tags](docs/evidence/ecr-makeline-service-tags.png) | ![ai-service tags](docs/evidence/ecr-ai-service-tags.png) | ![virtual-customer tags](docs/evidence/ecr-virtual-customer-tags.png) | ![virtual-worker tags](docs/evidence/ecr-virtual-worker-tags.png) |
-| makeline-service | ai-service | virtual-customer | virtual-worker |
+<table>
+  <tr><td colspan="4" align="center"><img src="docs/evidence/ecr-private-repositories.png" alt="Private ECR repositories"></td></tr>
+  <tr><td colspan="4" align="center">Private ECR repositories, one per service</td></tr>
+  <tr>
+    <td align="center"><img src="docs/evidence/ecr-product-service-tags.png" alt="product-service tags"></td>
+    <td align="center"><img src="docs/evidence/ecr-order-service-tags.png" alt="order-service tags"></td>
+    <td align="center"><img src="docs/evidence/ecr-store-front-tags.png" alt="store-front tags"></td>
+    <td align="center"><img src="docs/evidence/ecr-store-admin-tags.png" alt="store-admin tags"></td>
+  </tr>
+  <tr><td align="center">product-service</td><td align="center">order-service</td><td align="center">store-front</td><td align="center">store-admin</td></tr>
+  <tr>
+    <td align="center"><img src="docs/evidence/ecr-makeline-service-tags.png" alt="makeline-service tags"></td>
+    <td align="center"><img src="docs/evidence/ecr-ai-service-tags.png" alt="ai-service tags"></td>
+    <td align="center"><img src="docs/evidence/ecr-virtual-customer-tags.png" alt="virtual-customer tags"></td>
+    <td align="center"><img src="docs/evidence/ecr-virtual-worker-tags.png" alt="virtual-worker tags"></td>
+  </tr>
+  <tr><td align="center">makeline-service</td><td align="center">ai-service</td><td align="center">virtual-customer</td><td align="center">virtual-worker</td></tr>
+</table>
 
 ### GitOps
 
@@ -261,13 +270,17 @@ Each Terraform folder is its own stack, with its own state in a versioned S3 buc
 
 ### S3 remote state
 
-| ![Remote state prefixes](docs/evidence/s3-tfstate-prefixes.png) |
-|:---:|
-| Remote state prefixes in S3, one key prefix per stack |
-
-| ![Platform state keys](docs/evidence/s3-tfstate-platform.png) | ![Data store state](docs/evidence/s3-tfstate-data.png) | ![ECR and OIDC state](docs/evidence/s3-tfstate-github-actions-ecr.png) | ![Secrets Manager state](docs/evidence/s3-tfstate-secrets.png) |
-|:---:|:---:|:---:|:---:|
-| Platform stack keys | Data stores | ECR and OIDC | Secrets Manager state |
+<table>
+  <tr><td colspan="4" align="center"><img src="docs/evidence/s3-tfstate-prefixes.png" alt="Remote state prefixes"></td></tr>
+  <tr><td colspan="4" align="center">Remote state prefixes in S3, one key prefix per stack</td></tr>
+  <tr>
+    <td align="center"><img src="docs/evidence/s3-tfstate-platform.png" alt="Platform state keys"></td>
+    <td align="center"><img src="docs/evidence/s3-tfstate-data.png" alt="Data store state"></td>
+    <td align="center"><img src="docs/evidence/s3-tfstate-github-actions-ecr.png" alt="ECR and OIDC state"></td>
+    <td align="center"><img src="docs/evidence/s3-tfstate-secrets.png" alt="Secrets Manager state"></td>
+  </tr>
+  <tr><td align="center">Platform stack keys</td><td align="center">Data stores</td><td align="center">ECR and OIDC</td><td align="center">Secrets Manager state</td></tr>
+</table>
 
 ### Resilience
 
@@ -325,15 +338,24 @@ Beyla runs in namespace `beyla` and records HTTP in namespace `store`. Storefron
 
 ### Logs
 
-| ![CloudWatch log groups](docs/evidence/cloudwatch-log-groups.png) |
-|:---:|
-| CloudWatch log groups for each service, the control plane, and Amazon MQ |
-
-| ![virtual-customer logs](docs/evidence/cloudwatch-virtual-customer-logs.png) | ![virtual-worker logs](docs/evidence/cloudwatch-virtual-worker-logs.png) | ![ai-service logs](docs/evidence/cloudwatch-ai-service-logs.png) | ![makeline-service logs](docs/evidence/cloudwatch-makeline-service-logs.png) |
-|:---:|:---:|:---:|:---:|
-| virtual-customer | virtual-worker | ai-service | makeline-service |
-| ![order-service logs](docs/evidence/cloudwatch-order-service-logs.png) | ![product-service logs](docs/evidence/cloudwatch-product-service-logs.png) | ![store-front logs](docs/evidence/cloudwatch-store-front-logs.png) | ![store-admin logs](docs/evidence/cloudwatch-store-admin-logs.png) |
-| order-service | product-service | store-front | store-admin |
+<table>
+  <tr><td colspan="4" align="center"><img src="docs/evidence/cloudwatch-log-groups.png" alt="CloudWatch log groups"></td></tr>
+  <tr><td colspan="4" align="center">CloudWatch log groups for each service, the control plane, and Amazon MQ</td></tr>
+  <tr>
+    <td align="center"><img src="docs/evidence/cloudwatch-virtual-customer-logs.png" alt="virtual-customer logs"></td>
+    <td align="center"><img src="docs/evidence/cloudwatch-virtual-worker-logs.png" alt="virtual-worker logs"></td>
+    <td align="center"><img src="docs/evidence/cloudwatch-ai-service-logs.png" alt="ai-service logs"></td>
+    <td align="center"><img src="docs/evidence/cloudwatch-makeline-service-logs.png" alt="makeline-service logs"></td>
+  </tr>
+  <tr><td align="center">virtual-customer</td><td align="center">virtual-worker</td><td align="center">ai-service</td><td align="center">makeline-service</td></tr>
+  <tr>
+    <td align="center"><img src="docs/evidence/cloudwatch-order-service-logs.png" alt="order-service logs"></td>
+    <td align="center"><img src="docs/evidence/cloudwatch-product-service-logs.png" alt="product-service logs"></td>
+    <td align="center"><img src="docs/evidence/cloudwatch-store-front-logs.png" alt="store-front logs"></td>
+    <td align="center"><img src="docs/evidence/cloudwatch-store-admin-logs.png" alt="store-admin logs"></td>
+  </tr>
+  <tr><td align="center">order-service</td><td align="center">product-service</td><td align="center">store-front</td><td align="center">store-admin</td></tr>
+</table>
 
 ### Traces
 
